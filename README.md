@@ -11,28 +11,25 @@ Sistema web de gestión de tutorías académicas (IESP Horizonte) — Trabajo de
 
 - Java 17+ (el proyecto trae Maven Wrapper, no hace falta instalar Maven)
 - Node.js 22.12+ o 24+ y npm
-- Docker (para levantar PostgreSQL local)
 - VS Code con las extensiones recomendadas (`.vscode/extensions.json`): *Extension Pack for Java*, *Spring Boot Extension Pack* y *Angular Language Service*
 
 ## Levantar en local
 
 ```bash
-# 1. Base de datos
-cp .env.example .env
-docker compose up -d
-
-# 2. Backend  -> http://localhost:8080  (Swagger: /swagger-ui.html)
+# 1. Backend  -> http://localhost:8080  (Swagger: /swagger-ui.html, BD: /h2-console)
 cd back
 ./mvnw spring-boot:run
-# sin Docker: ./mvnw spring-boot:run -Dspring-boot.run.profiles=h2
 
-# 3. Frontend -> http://localhost:4200
+# 2. Frontend -> http://localhost:4200
 cd front
 npm install
 npm start
 ```
 
-Usuario inicial (se crea si la BD está vacía): `coordinador@horizonte.edu.pe` / `Coordinador2026*` (cambiar con la variable `SEED_PASSWORD`).
+La base de datos es **H2 en archivo** (`back/data/`), no requiere instalar nada. Las tablas las crea Flyway al arrancar.
+Para usar PostgreSQL local (base `edututor`, usuario/clave `postgres`): `./mvnw spring-boot:run -Dspring-boot.run.profiles=postgres`.
+
+Usuario inicial (se crea si la BD está vacía): `coordinador@horizonte.edu.pe` / `Coordinador2026*`.
 
 ## Pruebas
 
