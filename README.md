@@ -56,7 +56,35 @@ Cada bounded context (`iam`, `academic`, `scheduling`, `sessions`, `tracking`) r
 
 - [x] Sprint 0: estructura, esquema de BD (Flyway V1), seguridad base
 - [x] HU01 Iniciar sesión (back + front)
-- [ ] HU02, HU04 (M1) · HU05–HU07 (M2) · HU09–HU10 (M3)
+- [x] Backend de HU02, HU04 (M1) · HU05–HU07 (M2) · HU09–HU10 (M3)
+- [ ] Frontend de HU02, HU04 · HU05–HU07 · HU09–HU10
+
+## API REST (v1)
+
+Todas las rutas, salvo `/auth/sign-in`, requieren `Authorization: Bearer <token>`. Documentación interactiva en `/swagger-ui.html`.
+
+| HU | Método y ruta | Rol |
+|----|---------------|-----|
+| HU01 | `POST /api/v1/auth/sign-in` | público |
+| HU02 | `GET /api/v1/usuarios/me` | cualquiera |
+| HU02 | `GET, POST /api/v1/usuarios` · `GET, PUT /api/v1/usuarios/{id}` | COORDINADOR |
+| HU02 | `PATCH /api/v1/usuarios/{id}/estado` · `PATCH /api/v1/usuarios/{id}/password` | COORDINADOR |
+| HU04 | `GET /api/v1/cursos` · `GET /api/v1/cursos/{id}` · `GET /api/v1/cursos/{id}/tutores` | cualquiera |
+| HU04 | `POST /api/v1/cursos` · `PUT /api/v1/cursos/{id}` · `PATCH /api/v1/cursos/{id}/estado` | COORDINADOR |
+| HU04 | `GET /api/v1/tutores` · `GET /api/v1/tutores/{id}` | cualquiera |
+| HU04 | `PUT /api/v1/tutores/{id}/cursos` | COORDINADOR |
+| HU05 | `POST /api/v1/disponibilidades` · `GET /api/v1/disponibilidades/mias` · `DELETE /api/v1/disponibilidades/{id}` | TUTOR |
+| HU06 | `GET /api/v1/disponibilidades?cursoId=&fecha=&modalidad=&tutorId=` | ALUMNO, COORDINADOR |
+| HU07 | `POST /api/v1/reservas` · `GET /api/v1/reservas/mias` · `GET /api/v1/reservas/{id}` | ALUMNO |
+| HU09 | `GET /api/v1/agenda?desde=&hasta=&estado=` · `GET /api/v1/agenda/{sesionId}` | TUTOR |
+| HU10 | `POST, GET /api/v1/sesiones/{sesionId}/asistencia` | TUTOR |
+
+Errores con formato uniforme `{timestamp, status, error, message, path}`: 400 validación, 401 sin token, 403 sin permiso, 404 no existe, 409 duplicado o conflicto (p. ej. horario ya reservado), 422 regla de negocio.
+
+Reglas principales:
+- **Disponibilidad:** bloques de 30 min como mínimo, solo a futuro, sin cruces con otros bloques del tutor y sin superar sus horas máximas por semana.
+- **Reserva:** el bloque debe estar libre y a futuro, el tutor debe dictar el curso (activo) y el alumno no puede tener otra reserva a la misma hora. Hay bloqueo optimista para que dos alumnos no tomen el mismo bloque.
+- **Asistencia:** solo el tutor de la sesión, desde la hora de inicio y una única vez. `ASISTIO` y `TARDANZA` dejan la sesión en `REALIZADA`, y `NO_ASISTIO` en `NO_ASISTIO`.
 
 ## Módulos (bounded contexts)
 
