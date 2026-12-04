@@ -2,6 +2,7 @@ package edu.upc.sistemas.edututor.iam.infrastructure.authorization;
 
 import edu.upc.sistemas.edututor.iam.application.internal.outboundservices.TokenService;
 import edu.upc.sistemas.edututor.iam.infrastructure.persistence.jpa.repositories.UsuarioRepository;
+import edu.upc.sistemas.edututor.shared.infrastructure.security.AuthenticatedUser;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -43,7 +44,8 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 usuarioRepository.findByEmailIgnoreCase(tokenService.getEmailFromToken(token))
                         .filter(u -> u.isActivo())
                         .ifPresent(u -> {
-                            var auth = new UsernamePasswordAuthenticationToken(u.getEmail(), null,
+                            var principal = new AuthenticatedUser(u.getId(), u.getEmail(), u.getRol().name());
+                            var auth = new UsernamePasswordAuthenticationToken(principal, null,
                                     List.of(new SimpleGrantedAuthority("ROLE_" + u.getRol().name())));
                             auth.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
                             SecurityContextHolder.getContext().setAuthentication(auth);
