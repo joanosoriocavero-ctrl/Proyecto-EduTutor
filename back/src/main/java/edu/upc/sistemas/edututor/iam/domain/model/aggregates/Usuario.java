@@ -37,12 +37,20 @@ public class Usuario extends AuditableEntity {
     private boolean activo;
 
     public Usuario(String nombres, String apellidos, String email, String passwordHash, Rol rol) {
-        this.nombres = nombres;
-        this.apellidos = apellidos;
-        this.email = email.trim().toLowerCase();
+        actualizarDatos(nombres, apellidos, email);
         this.passwordHash = passwordHash;
         this.rol = rol;
         this.activo = true;
+    }
+
+    public void actualizarDatos(String nombres, String apellidos, String email) {
+        this.nombres = nombres.trim();
+        this.apellidos = apellidos.trim();
+        this.email = email.trim().toLowerCase();
+    }
+
+    public void cambiarPassword(String passwordHash) {
+        this.passwordHash = passwordHash;
     }
 
     public String nombreCompleto() {
