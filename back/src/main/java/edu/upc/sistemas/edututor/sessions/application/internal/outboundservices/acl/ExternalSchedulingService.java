@@ -29,6 +29,10 @@ public class ExternalSchedulingService {
         return schedulingContextFacade.fetchSesionesByTutorId(tutorId, desde, hasta);
     }
 
+    public List<SesionInfo> sesionesDelAlumno(Long alumnoId) {
+        return schedulingContextFacade.fetchSesionesByAlumnoId(alumnoId);
+    }
+
     public void marcarRealizada(Long sesionId) {
         schedulingContextFacade.marcarSesionRealizada(sesionId);
     }

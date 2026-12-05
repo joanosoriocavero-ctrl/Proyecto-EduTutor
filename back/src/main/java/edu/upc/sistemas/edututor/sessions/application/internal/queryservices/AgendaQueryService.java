@@ -3,6 +3,7 @@ package edu.upc.sistemas.edututor.sessions.application.internal.queryservices;
 import edu.upc.sistemas.edututor.academic.interfaces.acl.AlumnoInfo;
 import edu.upc.sistemas.edututor.academic.interfaces.acl.CursoInfo;
 import edu.upc.sistemas.edututor.scheduling.interfaces.acl.SesionInfo;
+import edu.upc.sistemas.edututor.sessions.application.internal.commandservices.AsistenciaCommandService;
 import edu.upc.sistemas.edututor.sessions.application.internal.outboundservices.acl.ExternalAcademicService;
 import edu.upc.sistemas.edututor.sessions.application.internal.outboundservices.acl.ExternalSchedulingService;
 import edu.upc.sistemas.edututor.sessions.domain.model.aggregates.Asistencia;
@@ -94,7 +95,8 @@ public class AgendaQueryService {
         return sesiones.stream().map(s -> {
             Asistencia asistencia = asistencias.get(s.id());
             boolean puedeRegistrar = asistencia == null && "RESERVADA".equals(s.estado())
-                    && !ahora.isBefore(s.inicio());
+                    && !ahora.isBefore(s.inicio())
+                    && !ahora.isAfter(s.inicio().plusHours(AsistenciaCommandService.HORAS_PLAZO_REGISTRO));
             return new SesionAgenda(s, alumnos.get(s.alumnoId()), cursos.get(s.cursoId()), asistencia, puedeRegistrar);
         }).toList();
     }

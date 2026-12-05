@@ -15,6 +15,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.context.ApplicationEventPublisher;
+import edu.upc.sistemas.edututor.sessions.domain.model.events.InasistenciaRegistradaEvent;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -31,13 +33,14 @@ class AsistenciaCommandServiceTest {
 
     @Mock AsistenciaRepository asistenciaRepository;
     @Mock ExternalSchedulingService externalSchedulingService;
+    @Mock ApplicationEventPublisher eventPublisher;
     MutableClock clock;
     AsistenciaCommandService service;
 
     @BeforeEach
     void setUp() {
         clock = new MutableClock(LocalDateTime.of(2026, 12, 9, 10, 5), ZoneId.of("America/Lima"));
-        service = new AsistenciaCommandService(asistenciaRepository, externalSchedulingService, clock);
+        service = new AsistenciaCommandService(asistenciaRepository, externalSchedulingService, eventPublisher, clock);
     }
 
     private SesionInfo sesion(Long tutorId, String estado) {
@@ -76,6 +79,7 @@ class AsistenciaCommandServiceTest {
 
         verify(externalSchedulingService).marcarNoAsistio(30L);
         verify(externalSchedulingService, never()).marcarRealizada(any());
+        verify(eventPublisher).publishEvent(new InasistenciaRegistradaEvent(30L, 5L));
     }
 
     @Test
@@ -111,5 +115,26 @@ class AsistenciaCommandServiceTest {
 
         assertThatThrownBy(() -> service.handle(new RegistrarAsistenciaCommand(1L, 30L, EstadoAsistencia.ASISTIO)))
                 .isInstanceOf(BusinessRuleException.class);
+    }
+
+    @Test
+    void masDe48HorasDespuesDelInicio_lanzaBusinessRule() {
+        clock.set(LocalDateTime.of(2026, 12, 11, 10, 1));
+        when(externalSchedulingService.getSesion(30L)).thenReturn(sesion(1L, "RESERVADA"));
+
+        assertThatThrownBy(() -> service.handle(new RegistrarAsistenciaCommand(1L, 30L, EstadoAsistencia.ASISTIO)))
+                .isInstanceOf(BusinessRuleException.class)
+                .hasMessageContaining("48 horas");
+        verify(asistenciaRepository, never()).save(any());
+    }
+
+    @Test
+    void asistio_noPublicaEventoDeInasistencia() {
+        when(externalSchedulingService.getSesion(30L)).thenReturn(sesion(1L, "RESERVADA"));
+        when(asistenciaRepository.save(any(Asistencia.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        service.handle(new RegistrarAsistenciaCommand(1L, 30L, EstadoAsistencia.ASISTIO));
+
+        verifyNoInteractions(eventPublisher);
     }
 }
