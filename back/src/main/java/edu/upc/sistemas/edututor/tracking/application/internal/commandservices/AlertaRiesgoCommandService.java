@@ -1,63 +1,71 @@
 package edu.upc.sistemas.edututor.tracking.application.internal.commandservices;
 
+import edu.upc.sistemas.edututor.shared.domain.exceptions.ConflictException;
 import edu.upc.sistemas.edututor.shared.domain.exceptions.ResourceNotFoundException;
+import edu.upc.sistemas.edututor.tracking.application.internal.outboundservices.acl.ExternalAcademicService;
 import edu.upc.sistemas.edututor.tracking.domain.model.aggregates.AlertaRiesgo;
+import edu.upc.sistemas.edututor.tracking.domain.model.commands.CrearAlertaManualCommand;
 import edu.upc.sistemas.edututor.tracking.domain.model.valueobjects.EstadoAlerta;
-import edu.upc.sistemas.edututor.tracking.domain.model.valueobjects.OrigenAlerta;
 import edu.upc.sistemas.edututor.tracking.infrastructure.persistence.jpa.repositories.AlertaRiesgoRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Clock;
+import java.time.LocalDateTime;
+import java.util.EnumSet;
 import java.util.Optional;
+import java.util.Set;
 
+/**
+ * HU13 - Alertas de riesgo manuales y automáticas. HU14 - Cambio de estado.
+ */
 @Service
 @Transactional
 public class AlertaRiesgoCommandService {
 
-    private static final int UMBRAL_INASISTENCIAS = 3;
-    private static final String MOTIVO_INASISTENCIA = "INASISTENCIA";
+    /** Inasistencias que disparan la alerta automática. */
+    public static final int UMBRAL_INASISTENCIAS = 3;
+    static final Set<EstadoAlerta> ACTIVAS = EnumSet.of(EstadoAlerta.ABIERTA, EstadoAlerta.EN_SEGUIMIENTO);
 
     private final AlertaRiesgoRepository repository;
+    private final ExternalAcademicService externalAcademicService;
+    private final Clock clock;
 
-    public AlertaRiesgoCommandService(AlertaRiesgoRepository repository) {
+    public AlertaRiesgoCommandService(AlertaRiesgoRepository repository,
+                                      ExternalAcademicService externalAcademicService, Clock clock) {
         this.repository = repository;
+        this.externalAcademicService = externalAcademicService;
+        this.clock = clock;
     }
 
-    public AlertaRiesgo crearAlertaManual(Long alumnoId, String motivo, String descripcion) {
-        AlertaRiesgo alerta = AlertaRiesgo.builder()
-                .alumnoId(alumnoId)
-                .origen(OrigenAlerta.MANUAL)
-                .motivo(motivo.trim().toUpperCase())
-                .descripcion(descripcion != null ? descripcion.trim() : null)
-                .estado(EstadoAlerta.ABIERTA)
-                .build();
-
-        return repository.save(alerta);
+    /** CA1 alerta manual; CA3 no se duplica si el alumno ya tiene una activa por el mismo motivo (409). */
+    public AlertaRiesgo handle(CrearAlertaManualCommand command) {
+        externalAcademicService.fetchAlumno(command.alumnoId())
+                .orElseThrow(() -> new ResourceNotFoundException("Alumno no encontrado"));
+        String motivo = AlertaRiesgo.normalizarMotivo(command.motivo());
+        if (repository.existsByAlumnoIdAndMotivoAndEstadoIn(command.alumnoId(), motivo, ACTIVAS)) {
+            throw new ConflictException("El alumno ya tiene una alerta activa por el motivo " + motivo);
+        }
+        return repository.save(AlertaRiesgo.manual(command.alumnoId(), motivo, command.descripcion(),
+                LocalDateTime.now(clock)));
     }
 
-    public Optional<AlertaRiesgo> evaluarAlertaAutomaticaPorInasistencias(Long alumnoId, int totalInasistencias) {
+    /** CA2: con 3 o más inasistencias crea una alerta AUTOMATICA, salvo que ya exista una activa (CA3). */
+    public Optional<AlertaRiesgo> evaluarInasistencias(Long alumnoId, long totalInasistencias) {
         if (totalInasistencias < UMBRAL_INASISTENCIAS) {
             return Optional.empty();
         }
-        if (repository.existsByAlumnoIdAndMotivoAndEstado(alumnoId, MOTIVO_INASISTENCIA, EstadoAlerta.ABIERTA)) {
+        if (repository.existsByAlumnoIdAndMotivoAndEstadoIn(alumnoId, AlertaRiesgo.MOTIVO_INASISTENCIA, ACTIVAS)) {
             return Optional.empty();
         }
-
-        AlertaRiesgo alerta = AlertaRiesgo.builder()
-                .alumnoId(alumnoId)
-                .origen(OrigenAlerta.AUTOMATICA)
-                .motivo(MOTIVO_INASISTENCIA)
-                .descripcion("Alerta automática por acumular " + totalInasistencias + " inasistencias en el ciclo.")
-                .estado(EstadoAlerta.ABIERTA)
-                .build();
-
-        return Optional.of(repository.save(alerta));
+        return Optional.of(repository.save(AlertaRiesgo.porInasistencias(alumnoId, totalInasistencias,
+                LocalDateTime.now(clock))));
     }
 
-    public AlertaRiesgo actualizarEstado(Long id, EstadoAlerta nuevoEstado) {
-        AlertaRiesgo alerta = repository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Alerta no encontrada con id: " + id));
-        alerta.setEstado(nuevoEstado);
+    public AlertaRiesgo cambiarEstado(Long alertaId, EstadoAlerta nuevoEstado) {
+        AlertaRiesgo alerta = repository.findById(alertaId)
+                .orElseThrow(() -> new ResourceNotFoundException("Alerta no encontrada"));
+        alerta.cambiarEstado(nuevoEstado, LocalDateTime.now(clock));
         return repository.save(alerta);
     }
 }
