@@ -10,6 +10,8 @@ import edu.upc.sistemas.edututor.iam.infrastructure.persistence.jpa.repositories
 import edu.upc.sistemas.edututor.shared.domain.exceptions.BusinessRuleException;
 import edu.upc.sistemas.edututor.shared.domain.exceptions.ConflictException;
 import edu.upc.sistemas.edututor.shared.domain.exceptions.ResourceNotFoundException;
+import edu.upc.sistemas.edututor.iam.domain.model.events.UsuarioDesactivadoEvent;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -23,12 +25,15 @@ public class UsuarioCommandService {
     private final UsuarioRepository usuarioRepository;
     private final HashingService hashingService;
     private final ExternalAcademicService externalAcademicService;
+    private final ApplicationEventPublisher eventPublisher;
 
     public UsuarioCommandService(UsuarioRepository usuarioRepository, HashingService hashingService,
-                                 ExternalAcademicService externalAcademicService) {
+                                 ExternalAcademicService externalAcademicService,
+                                 ApplicationEventPublisher eventPublisher) {
         this.usuarioRepository = usuarioRepository;
         this.hashingService = hashingService;
         this.externalAcademicService = externalAcademicService;
+        this.eventPublisher = eventPublisher;
     }
 
     public Usuario handle(CreateUsuarioCommand command) {
@@ -73,8 +78,10 @@ public class UsuarioCommandService {
         }
         if (activo) {
             usuario.activar();
-        } else {
+        } else if (usuario.isActivo()) {
             usuario.desactivar();
+            // HU02 CA3: sus reservas futuras se cancelan
+            eventPublisher.publishEvent(new UsuarioDesactivadoEvent(usuario.getId(), usuario.getRol().name()));
         }
         return usuario;
     }

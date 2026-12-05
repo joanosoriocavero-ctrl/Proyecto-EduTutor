@@ -30,6 +30,7 @@ class UsuarioCommandServiceTest {
     @Mock UsuarioRepository usuarioRepository;
     @Mock HashingService hashingService;
     @Mock ExternalAcademicService externalAcademicService;
+    @Mock org.springframework.context.ApplicationEventPublisher eventPublisher;
     @InjectMocks UsuarioCommandService service;
 
     private CreateUsuarioCommand alumnoCommand(String email) {
@@ -102,5 +103,7 @@ class UsuarioCommandServiceTest {
         service.cambiarEstado(2L, false, 1L);
 
         assertThat(alumno.isActivo()).isFalse();
+        org.mockito.Mockito.verify(eventPublisher).publishEvent(
+                new edu.upc.sistemas.edututor.iam.domain.model.events.UsuarioDesactivadoEvent(2L, "ALUMNO"));
     }
 }
