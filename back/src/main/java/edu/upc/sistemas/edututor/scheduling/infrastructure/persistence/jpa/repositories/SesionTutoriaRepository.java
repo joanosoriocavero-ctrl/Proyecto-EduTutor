@@ -32,4 +32,21 @@ public interface SesionTutoriaRepository extends JpaRepository<SesionTutoria, Lo
     boolean existeCruce(@Param("alumnoId") Long alumnoId, @Param("estado") EstadoSesion estado,
                         @Param("fecha") LocalDate fecha, @Param("horaInicio") LocalTime horaInicio,
                         @Param("horaFin") LocalTime horaFin);
+
+    /** Reservas activas del alumno en bloques de la semana indicada (HU07: máximo 3). */
+    @Query("""
+            select count(s) from SesionTutoria s, Disponibilidad d
+            where s.disponibilidadId = d.id
+              and s.alumnoId = :alumnoId
+              and s.estado = :estado
+              and d.fecha between :desde and :hasta
+            """)
+    long contarEnSemana(@Param("alumnoId") Long alumnoId, @Param("estado") EstadoSesion estado,
+                        @Param("desde") LocalDate desde, @Param("hasta") LocalDate hasta);
+
+    long countByAlumnoIdAndEstado(Long alumnoId, EstadoSesion estado);
+
+    List<SesionTutoria> findByAlumnoIdAndEstado(Long alumnoId, EstadoSesion estado);
+
+    List<SesionTutoria> findByDisponibilidadIdInAndEstado(Collection<Long> disponibilidadIds, EstadoSesion estado);
 }

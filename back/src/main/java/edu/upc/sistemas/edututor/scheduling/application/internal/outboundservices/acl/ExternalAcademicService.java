@@ -34,6 +34,14 @@ public class ExternalAcademicService {
                 .orElseThrow(() -> new ForbiddenException("El usuario no tiene perfil de alumno"));
     }
 
+    public Optional<Long> buscarAlumnoIdDelUsuario(Long usuarioId) {
+        return academicContextFacade.fetchAlumnoByUsuarioId(usuarioId).map(AlumnoInfo::id);
+    }
+
+    public Optional<Long> buscarTutorIdDelUsuario(Long usuarioId) {
+        return academicContextFacade.fetchTutorByUsuarioId(usuarioId).map(TutorInfo::id);
+    }
+
     public Optional<TutorInfo> fetchTutor(Long tutorId) {
         return academicContextFacade.fetchTutorById(tutorId);
     }

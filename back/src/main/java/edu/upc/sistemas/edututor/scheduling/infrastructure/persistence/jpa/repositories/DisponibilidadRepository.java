@@ -20,4 +20,8 @@ public interface DisponibilidadRepository extends JpaRepository<Disponibilidad, 
 
     List<Disponibilidad> findByTutorIdInAndEstadoAndFechaBetweenOrderByFechaAscHoraInicioAsc(
             Collection<Long> tutorIds, EstadoDisponibilidad estado, LocalDate desde, LocalDate hasta);
+
+    List<Disponibilidad> findByFechaBetween(LocalDate desde, LocalDate hasta);
+
+    List<Disponibilidad> findByTutorIdAndFechaGreaterThanEqual(Long tutorId, LocalDate fecha);
 }

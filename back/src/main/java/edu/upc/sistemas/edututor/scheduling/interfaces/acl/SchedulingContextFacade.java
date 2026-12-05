@@ -2,6 +2,7 @@ package edu.upc.sistemas.edututor.scheduling.interfaces.acl;
 
 import edu.upc.sistemas.edututor.scheduling.domain.model.aggregates.Disponibilidad;
 import edu.upc.sistemas.edututor.scheduling.domain.model.aggregates.SesionTutoria;
+import edu.upc.sistemas.edututor.scheduling.domain.model.valueobjects.EstadoSesion;
 import edu.upc.sistemas.edututor.scheduling.infrastructure.persistence.jpa.repositories.DisponibilidadRepository;
 import edu.upc.sistemas.edututor.scheduling.infrastructure.persistence.jpa.repositories.SesionTutoriaRepository;
 import edu.upc.sistemas.edututor.shared.domain.exceptions.ResourceNotFoundException;
@@ -51,6 +52,30 @@ public class SchedulingContextFacade {
                 .map(s -> toInfo(s, disponibilidadRepository.findById(s.getDisponibilidadId()).orElseThrow()));
     }
 
+    /** Sesiones del alumno en cualquier estado, de la más reciente a la más antigua. */
+    public List<SesionInfo> fetchSesionesByAlumnoId(Long alumnoId) {
+        return conBloques(sesionRepository.findByAlumnoIdOrderByCreatedAtDesc(alumnoId)).stream()
+                .sorted(Comparator.comparing(SesionInfo::inicio).reversed())
+                .toList();
+    }
+
+    /** Sesiones de todos los tutores cuyos bloques caen entre las fechas (para indicadores). */
+    public List<SesionInfo> fetchSesionesEntre(LocalDate desde, LocalDate hasta) {
+        Map<Long, Disponibilidad> bloques = disponibilidadRepository.findByFechaBetween(desde, hasta).stream()
+                .collect(Collectors.toMap(Disponibilidad::getId, Function.identity()));
+        if (bloques.isEmpty()) {
+            return List.of();
+        }
+        return sesionRepository.findByDisponibilidadIdIn(bloques.keySet()).stream()
+                .map(s -> toInfo(s, bloques.get(s.getDisponibilidadId())))
+                .sorted(Comparator.comparing(SesionInfo::inicio))
+                .toList();
+    }
+
+    public long countSesionesByAlumnoIdAndEstado(Long alumnoId, String estado) {
+        return sesionRepository.countByAlumnoIdAndEstado(alumnoId, EstadoSesion.valueOf(estado));
+    }
+
     @Transactional
     public void marcarSesionRealizada(Long sesionId) {
         getSesion(sesionId).marcarRealizada();
@@ -59,6 +84,13 @@ public class SchedulingContextFacade {
     @Transactional
     public void marcarSesionNoAsistio(Long sesionId) {
         getSesion(sesionId).marcarNoAsistio();
+    }
+
+    private List<SesionInfo> conBloques(List<SesionTutoria> sesiones) {
+        Map<Long, Disponibilidad> bloques = disponibilidadRepository.findAllById(
+                        sesiones.stream().map(SesionTutoria::getDisponibilidadId).toList()).stream()
+                .collect(Collectors.toMap(Disponibilidad::getId, Function.identity()));
+        return sesiones.stream().map(s -> toInfo(s, bloques.get(s.getDisponibilidadId()))).toList();
     }
 
     private SesionTutoria getSesion(Long sesionId) {

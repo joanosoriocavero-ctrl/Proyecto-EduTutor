@@ -22,7 +22,7 @@ public class SesionTutoria extends AuditableEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "disponibilidad_id", nullable = false, updatable = false)
+    @Column(name = "disponibilidad_id", nullable = false)
     private Long disponibilidadId;
 
     @Column(name = "alumno_id", nullable = false, updatable = false)
@@ -60,6 +60,22 @@ public class SesionTutoria extends AuditableEntity {
 
     public void marcarNoAsistio() {
         cerrar(EstadoSesion.NO_ASISTIO);
+    }
+
+    /** HU08: con 24 h o más de anticipación queda CANCELADA; con menos, CANCELADA_TARDIA. */
+    public void cancelar(boolean tardia) {
+        cerrar(tardia ? EstadoSesion.CANCELADA_TARDIA : EstadoSesion.CANCELADA);
+    }
+
+    /** HU08: mueve la reserva a otro bloque del mismo tutor. */
+    public void reprogramar(Long nuevaDisponibilidadId) {
+        if (!estaReservada()) {
+            throw new BusinessRuleException("Solo se reprograman sesiones reservadas (estado actual: " + estado + ")");
+        }
+        if (nuevaDisponibilidadId.equals(disponibilidadId)) {
+            throw new BusinessRuleException("Debe elegir un horario distinto al actual");
+        }
+        this.disponibilidadId = nuevaDisponibilidadId;
     }
 
     private void cerrar(EstadoSesion nuevoEstado) {

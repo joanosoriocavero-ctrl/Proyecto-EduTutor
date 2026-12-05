@@ -25,6 +25,9 @@ import java.time.LocalTime;
 public class Disponibilidad {
 
     public static final int DURACION_MINIMA_MINUTOS = 30;
+    public static final int DURACION_MAXIMA_MINUTOS = 120;
+    public static final LocalTime HORA_APERTURA = LocalTime.of(7, 0);
+    public static final LocalTime HORA_CIERRE = LocalTime.of(22, 0);
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -60,6 +63,12 @@ public class Disponibilidad {
         }
         if (Duration.between(horaInicio, horaFin).toMinutes() < DURACION_MINIMA_MINUTOS) {
             throw new BusinessRuleException("El bloque debe durar al menos " + DURACION_MINIMA_MINUTOS + " minutos");
+        }
+        if (Duration.between(horaInicio, horaFin).toMinutes() > DURACION_MAXIMA_MINUTOS) {
+            throw new BusinessRuleException("El bloque no puede durar más de " + DURACION_MAXIMA_MINUTOS + " minutos");
+        }
+        if (horaInicio.isBefore(HORA_APERTURA) || horaFin.isAfter(HORA_CIERRE)) {
+            throw new BusinessRuleException("El bloque debe estar entre las " + HORA_APERTURA + " y las " + HORA_CIERRE);
         }
         this.tutorId = tutorId;
         this.fecha = fecha;

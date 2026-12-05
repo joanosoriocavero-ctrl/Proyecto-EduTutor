@@ -100,4 +100,27 @@ class ReservaCommandServiceTest {
                 .isInstanceOf(ConflictException.class)
                 .hasMessageContaining("otra sesión");
     }
+
+    @Test
+    void reservar_conMenosDe2HorasDeAnticipacion_lanzaBusinessRule() {
+        service = new ReservaCommandService(sesionRepository, disponibilidadRepository, externalAcademicService,
+                new MutableClock(LocalDateTime.of(2026, 12, 9, 8, 30), ZoneId.of("America/Lima")));
+
+        assertThatThrownBy(() -> service.handle(new ReservarSesionCommand(5L, 20L, 3L, "Derivadas")))
+                .isInstanceOf(BusinessRuleException.class)
+                .hasMessageContaining("2 horas");
+    }
+
+    @Test
+    void reservar_conTresReservasEnLaSemana_lanzaLimiteSemanal() {
+        cursoYTutor(Set.of(3L));
+        when(sesionRepository.existeCruce(any(), any(), any(), any(), any())).thenReturn(false);
+        when(sesionRepository.contarEnSemana(5L, EstadoSesion.RESERVADA, LocalDate.of(2026, 12, 7),
+                LocalDate.of(2026, 12, 13))).thenReturn(3L);
+
+        assertThatThrownBy(() -> service.handle(new ReservarSesionCommand(5L, 20L, 3L, "Derivadas")))
+                .isInstanceOf(BusinessRuleException.class)
+                .hasMessageContaining("Límite de 3 reservas semanales");
+        verify(sesionRepository, never()).save(any());
+    }
 }

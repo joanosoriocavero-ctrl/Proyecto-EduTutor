@@ -13,4 +13,12 @@ public record SesionInfo(Long id, Long disponibilidadId, Long tutorId, Long alum
     public LocalDateTime inicio() {
         return fecha.atTime(horaInicio);
     }
+
+    public LocalDateTime fin() {
+        return fecha.atTime(horaFin);
+    }
+
+    public long duracionMinutos() {
+        return java.time.Duration.between(horaInicio, horaFin).toMinutes();
+    }
 }

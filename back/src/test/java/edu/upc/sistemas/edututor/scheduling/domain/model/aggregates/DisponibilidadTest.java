@@ -53,4 +53,19 @@ class DisponibilidadTest {
         d.reservar();
         assertThatThrownBy(d::bloquear).isInstanceOf(BusinessRuleException.class);
     }
+
+    @Test
+    void bloqueMayorA120Minutos_lanzaBusinessRule() {
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> bloque("08:00", "10:30"))
+                .isInstanceOf(edu.upc.sistemas.edututor.shared.domain.exceptions.BusinessRuleException.class)
+                .hasMessageContaining("120");
+    }
+
+    @Test
+    void bloqueFueraDeHorario_lanzaBusinessRule() {
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> bloque("06:30", "07:30"))
+                .isInstanceOf(edu.upc.sistemas.edututor.shared.domain.exceptions.BusinessRuleException.class);
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> bloque("21:30", "22:30"))
+                .isInstanceOf(edu.upc.sistemas.edututor.shared.domain.exceptions.BusinessRuleException.class);
+    }
 }
