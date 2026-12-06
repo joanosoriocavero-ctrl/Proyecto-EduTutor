@@ -11,6 +11,7 @@ import edu.upc.sistemas.edututor.shared.infrastructure.security.AuthenticatedUse
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -20,7 +21,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping(value = "/api/v1/tutores", produces = MediaType.APPLICATION_JSON_VALUE)
-@Tag(name = "Tutores", description = "HU04 - Tutores y cursos que dictan")
+@Tag(name = "Tutores", description = "HU03 - Tutores y cursos que dictan")
 public class TutoresController {
 
     private final TutorQueryService tutorQueryService;
@@ -54,6 +55,23 @@ public class TutoresController {
     @Operation(summary = "Define los cursos que dicta el tutor (coordinador)")
     public TutorResource asignarCursos(@PathVariable Long id, @Valid @RequestBody AsignarCursosResource r) {
         tutorCommandService.asignarCursos(id, r.cursoIds());
+        return getById(id);
+    }
+
+    @PostMapping("/{id}/cursos/{cursoId}")
+    @PreAuthorize("hasRole('COORDINADOR')")
+    @ResponseStatus(HttpStatus.CREATED)
+    @Operation(summary = "HU03 - Asigna un curso al tutor; 409 si ya lo tiene (coordinador)")
+    public TutorResource asignarCurso(@PathVariable Long id, @PathVariable Long cursoId) {
+        tutorCommandService.asignarCurso(id, cursoId);
+        return getById(id);
+    }
+
+    @DeleteMapping("/{id}/cursos/{cursoId}")
+    @PreAuthorize("hasRole('COORDINADOR')")
+    @Operation(summary = "HU03 - Retira un curso del tutor (coordinador)")
+    public TutorResource retirarCurso(@PathVariable Long id, @PathVariable Long cursoId) {
+        tutorCommandService.retirarCurso(id, cursoId);
         return getById(id);
     }
 

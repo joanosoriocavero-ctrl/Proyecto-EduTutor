@@ -22,7 +22,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
- * Flujo completo por la API: el coordinador registra usuarios y cursos (HU02, HU04), el tutor publica
+ * Flujo completo por la API: el coordinador registra usuarios y cursos y los asigna (HU02, HU03, HU04), el tutor publica
  * disponibilidad (HU05), el alumno busca y reserva (HU06, HU07) y el tutor consulta su agenda y
  * registra la asistencia (HU09, HU10).
  */
@@ -91,6 +91,17 @@ class TutoriaFlowIntegrationTest {
         int cursoId = JsonPath.read(cursoJson, "$.id");
         postJson(coord, "/api/v1/cursos", """
                 {"codigo":"MAT-FLUJO","nombre":"Otro"}""").andExpect(status().isConflict());
+
+        // HU03 - asignar el curso al tutor (individual y masivo)
+        String asignacion = "/api/v1/tutores/" + tutorId + "/cursos/" + cursoId;
+        mvc.perform(post(asignacion).header("Authorization", coord))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.cursos[0].codigo").value("MAT-FLUJO"));
+        mvc.perform(post(asignacion).header("Authorization", coord)).andExpect(status().isConflict());
+        mvc.perform(delete(asignacion).header("Authorization", coord))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.cursos", hasSize(0)));
+        mvc.perform(delete(asignacion).header("Authorization", coord)).andExpect(status().isNotFound());
 
         mvc.perform(put("/api/v1/tutores/" + tutorId + "/cursos").header("Authorization", coord)
                         .contentType(MediaType.APPLICATION_JSON).content("{\"cursoIds\":[" + cursoId + "]}"))

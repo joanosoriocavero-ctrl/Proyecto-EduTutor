@@ -14,7 +14,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
- * HU04 - Asignar a cada tutor los cursos que puede dictar.
+ * HU03 - Asignar a cada tutor los cursos que puede dictar.
  */
 @Service
 @Transactional
@@ -29,8 +29,7 @@ public class TutorCommandService {
     }
 
     public Tutor asignarCursos(Long tutorId, Set<Long> cursoIds) {
-        Tutor tutor = tutorRepository.findById(tutorId)
-                .orElseThrow(() -> new ResourceNotFoundException("Tutor no encontrado"));
+        Tutor tutor = buscarTutor(tutorId);
         List<Curso> cursos = cursoRepository.findAllById(cursoIds);
         if (cursos.size() != cursoIds.size()) {
             throw new ResourceNotFoundException("Uno o más cursos no existen");
@@ -42,5 +41,27 @@ public class TutorCommandService {
         }
         tutor.asignarCursos(cursoIds);
         return tutor;
+    }
+
+    public Tutor asignarCurso(Long tutorId, Long cursoId) {
+        Tutor tutor = buscarTutor(tutorId);
+        Curso curso = cursoRepository.findById(cursoId)
+                .orElseThrow(() -> new ResourceNotFoundException("Curso no encontrado"));
+        if (!curso.isActivo()) {
+            throw new BusinessRuleException("No se pueden asignar cursos inactivos: " + curso.getCodigo());
+        }
+        tutor.asignarCurso(cursoId);
+        return tutor;
+    }
+
+    public Tutor retirarCurso(Long tutorId, Long cursoId) {
+        Tutor tutor = buscarTutor(tutorId);
+        tutor.retirarCurso(cursoId);
+        return tutor;
+    }
+
+    private Tutor buscarTutor(Long tutorId) {
+        return tutorRepository.findById(tutorId)
+                .orElseThrow(() -> new ResourceNotFoundException("Tutor no encontrado"));
     }
 }

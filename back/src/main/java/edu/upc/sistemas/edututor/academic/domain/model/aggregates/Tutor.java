@@ -1,6 +1,8 @@
 package edu.upc.sistemas.edututor.academic.domain.model.aggregates;
 
 import edu.upc.sistemas.edututor.shared.domain.exceptions.BusinessRuleException;
+import edu.upc.sistemas.edututor.shared.domain.exceptions.ConflictException;
+import edu.upc.sistemas.edututor.shared.domain.exceptions.ResourceNotFoundException;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -57,6 +59,20 @@ public class Tutor {
     public void asignarCursos(Collection<Long> nuevosCursoIds) {
         cursoIds.clear();
         cursoIds.addAll(nuevosCursoIds);
+    }
+
+    /** HU03 - Asigna un curso; 409 si el tutor ya lo tiene. */
+    public void asignarCurso(Long cursoId) {
+        if (!cursoIds.add(cursoId)) {
+            throw new ConflictException("El curso ya está asignado a este tutor");
+        }
+    }
+
+    /** HU03 - Retira un curso; 404 si el tutor no lo tenía. */
+    public void retirarCurso(Long cursoId) {
+        if (!cursoIds.remove(cursoId)) {
+            throw new ResourceNotFoundException("El tutor no tiene asignado ese curso");
+        }
     }
 
     public boolean dictaCurso(Long cursoId) {
