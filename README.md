@@ -58,7 +58,7 @@ Cada bounded context (`iam`, `academic`, `scheduling`, `sessions`, `tracking`) r
 - [x] Sprint 0: estructura, esquema de BD (Flyway V1), seguridad base
 - [x] HU01 Iniciar sesión (back + front)
 - [x] Backend de HU01–HU16 (M1–M4)
-- [ ] Frontend de HU02–HU16
+- [x] Frontend de HU02–HU16 (M1–M4)
 
 ## API REST (v1)
 
@@ -73,7 +73,7 @@ Todas las rutas, salvo `/auth/sign-in`, requieren `Authorization: Bearer <token>
 | HU04 | `GET /api/v1/cursos` · `GET /api/v1/cursos/{id}` · `GET /api/v1/cursos/{id}/tutores` | cualquiera |
 | HU04 | `POST /api/v1/cursos` · `PUT /api/v1/cursos/{id}` · `PATCH /api/v1/cursos/{id}/estado` | COORDINADOR |
 | HU04 | `GET /api/v1/tutores` · `GET /api/v1/tutores/{id}` | cualquiera |
-| HU04 | `PUT /api/v1/tutores/{id}/cursos` | COORDINADOR |
+| HU03 | `POST, DELETE /api/v1/tutores/{id}/cursos/{cursoId}` (409 si ya está asignado) · `PUT /api/v1/tutores/{id}/cursos` (reemplaza todos) | COORDINADOR |
 | HU05 | `POST /api/v1/disponibilidades` · `GET /api/v1/disponibilidades/mias` · `DELETE /api/v1/disponibilidades/{id}` | TUTOR |
 | HU06 | `GET /api/v1/disponibilidades?cursoId=&fecha=&modalidad=&tutorId=` | ALUMNO, COORDINADOR |
 | HU07 | `POST /api/v1/reservas` · `GET /api/v1/reservas/mias` · `GET /api/v1/reservas/{id}` | ALUMNO |
@@ -93,6 +93,7 @@ Todas las rutas, salvo `/auth/sign-in`, requieren `Authorization: Bearer <token>
 Errores con formato uniforme `{timestamp, status, error, message, path}`: 400 validación, 401 sin token, 403 sin permiso, 404 no existe, 409 duplicado o conflicto (p. ej. horario ya reservado), 422 regla de negocio.
 
 Reglas principales:
+- **Asignación de cursos:** solo cursos activos; asignar un curso que el tutor ya tiene responde 409 y retirar uno que no tiene, 404.
 - **Usuarios:** al desactivar un alumno se cancelan sus reservas futuras; al desactivar un tutor se cancelan las sesiones de sus bloques futuros y esos bloques se bloquean.
 - **Disponibilidad:** bloques de 30 a 120 min entre las 07:00 y las 22:00, solo a futuro, sin cruces con otros bloques del tutor y sin superar sus horas máximas por semana.
 - **Reserva:** el bloque debe estar libre y empezar dentro de 2 h o más, el tutor debe dictar el curso (activo), el alumno no puede tener otra reserva a la misma hora y tiene un máximo de 3 reservas activas por semana. Hay bloqueo optimista para que dos alumnos no tomen el mismo bloque.
@@ -102,6 +103,23 @@ Reglas principales:
 - **Alertas:** las manuales no se duplican si el alumno ya tiene una activa (`ABIERTA` o `EN_SEGUIMIENTO`) por el mismo motivo (409). Con la 3.ª inasistencia, sessions publica un `InasistenciaRegistradaEvent` y tracking crea una alerta `AUTOMATICA` de motivo `INASISTENCIA`. Los estados van de `ABIERTA` a `EN_SEGUIMIENTO` a `CERRADA` (o de `ABIERTA` directo a `CERRADA`), y una alerta cerrada no se reabre. Mientras un alumno tenga alertas activas figura en riesgo.
 - **Dashboard:** por defecto muestra los últimos 30 días. Tasa de asistencia = realizadas / (realizadas + no asistió) × 100. Las horas por tutor salen de las sesiones `REALIZADA`.
 - **Evaluación:** solo el alumno de la sesión, si está `REALIZADA` (es decir, asistió), hasta 7 días después del fin, una vez y con puntuación de 1 a 5.
+
+## Pantallas del frontend
+
+| Ruta | Mockup | HU | Rol |
+|------|--------|----|-----|
+| `/login` | M01 | HU01 | público |
+| `/usuarios` | M02 | HU02 | COORDINADOR |
+| `/cursos` (pestañas *Catálogo* y *Tutores y cursos*) | M02 | HU04, HU03 | COORDINADOR |
+| `/disponibilidad` | M03 | HU05 | TUTOR |
+| `/tutores` | M04 | HU06, HU07 | ALUMNO |
+| `/reservas` | M05 | HU08, HU16 | ALUMNO |
+| `/historial` · `/historial/:alumnoId` | M05 | HU12 | ALUMNO (el suyo) · TUTOR, COORDINADOR |
+| `/agenda` | M06, M07 | HU09, HU10, HU11 | TUTOR |
+| `/alertas` | M08 | HU13, HU14 | TUTOR, COORDINADOR |
+| `/dashboard` | M09 | HU15 | COORDINADOR |
+
+Cada contexto del front (`iam`, `academic`, `scheduling`, `sessions`, `tracking`) tiene sus `services/` y `pages/`. Lo común está en `core/` (modelos, guards, interceptors) y `shared/` (pipes, chip de estado, diálogo de confirmación, utilidades de fechas). Las pruebas de servicios, reglas y pantallas están en `src/app/testing/`.
 
 ## Módulos (bounded contexts)
 
