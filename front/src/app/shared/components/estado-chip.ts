@@ -25,18 +25,22 @@ const TONOS: Record<string, string> = {
   template: `<span class="chip" [class]="'chip ' + tono()">{{ texto() }}</span>`,
   styles: `
     .chip {
-      display: inline-block;
-      padding: 2px 10px;
-      border-radius: 12px;
-      font: var(--mat-sys-label-medium);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
       white-space: nowrap;
-      background: var(--mat-sys-surface-container-high);
+      background: #f2f2f7;
+      color: var(--app-text-2);
     }
-    .ok { background: #dcf5e3; color: #11602b; }
-    .info { background: #dbe9ff; color: #0b4a9b; }
-    .warn { background: #fff0cc; color: #7a5300; }
-    .error { background: #fde0de; color: #a01b12; }
-    .muted { color: var(--mat-sys-on-surface-variant); }
+    .chip::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+    .ok { background: var(--g-green-soft); color: #137333; }
+    .info { background: var(--g-blue-soft); color: #1967d2; }
+    .warn { background: var(--g-yellow-soft); color: #b06000; }
+    .error { background: var(--g-red-soft); color: #c5221f; }
   `,
 })
 export class EstadoChip {
