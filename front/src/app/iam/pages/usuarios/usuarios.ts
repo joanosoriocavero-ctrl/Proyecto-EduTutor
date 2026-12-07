@@ -47,12 +47,12 @@ import { UsuarioDialog } from './usuario-dialog';
     </div>
 
     <form class="filters" [formGroup]="filtros">
-      <mat-form-field>
+      <mat-form-field appearance="outline">
         <mat-label>Buscar</mat-label>
         <input matInput formControlName="q" placeholder="Nombre o correo" />
         <mat-icon matSuffix>search</mat-icon>
       </mat-form-field>
-      <mat-form-field>
+      <mat-form-field appearance="outline">
         <mat-label>Rol</mat-label>
         <mat-select formControlName="rol">
           <mat-option [value]="null">Todos</mat-option>
@@ -61,7 +61,7 @@ import { UsuarioDialog } from './usuario-dialog';
           <mat-option value="COORDINADOR">Coordinador</mat-option>
         </mat-select>
       </mat-form-field>
-      <mat-form-field>
+      <mat-form-field appearance="outline">
         <mat-label>Estado</mat-label>
         <mat-select formControlName="activo">
           <mat-option [value]="null">Todos</mat-option>

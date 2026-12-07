@@ -19,11 +19,11 @@ import { ReportesService } from '../../services/reportes.service';
       <h1>Dashboard</h1>
       <span class="spacer"></span>
       <form class="filters" [formGroup]="rango" (ngSubmit)="cargar()">
-        <mat-form-field subscriptSizing="dynamic">
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
           <mat-label>Desde</mat-label>
           <input matInput type="date" formControlName="desde" />
         </mat-form-field>
-        <mat-form-field subscriptSizing="dynamic">
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
           <mat-label>Hasta</mat-label>
           <input matInput type="date" formControlName="hasta" />
         </mat-form-field>
@@ -58,7 +58,7 @@ import { ReportesService } from '../../services/reportes.service';
             @for (t of d.horasPorTutor; track t.tutorId) {
               <div class="bar-row">
                 <span class="bar-label">{{ t.nombreCompleto }}</span>
-                <div class="bar-track"><div class="bar" [style.width.%]="(t.horas / maxHoras()) * 100"></div></div>
+                <div class="bar-track"><div class="bar" [style.width.%]="(t.horas / maxHoras()) * 100" [style.background]="colorTutor($index)"></div></div>
                 <span class="bar-value">{{ t.horas | number: '1.0-1' }} h · {{ t.sesionesRealizadas }}</span>
               </div>
             } @empty {
@@ -73,7 +73,7 @@ import { ReportesService } from '../../services/reportes.service';
             @for (e of estados(); track e.label) {
               <div class="bar-row">
                 <span class="bar-label">{{ e.label }}</span>
-                <div class="bar-track"><div class="bar" [style.width.%]="d.sesiones.programadas ? (e.valor / d.sesiones.programadas) * 100 : 0"></div></div>
+                <div class="bar-track"><div class="bar" [style.width.%]="d.sesiones.programadas ? (e.valor / d.sesiones.programadas) * 100 : 0" [style.background]="e.color"></div></div>
                 <span class="bar-value">{{ e.valor }}</span>
               </div>
             }
@@ -87,9 +87,9 @@ import { ReportesService } from '../../services/reportes.service';
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 12px; }
     .bar-row { display: grid; grid-template-columns: 140px 1fr 90px; gap: 8px; align-items: center; margin: 8px 0; }
     .bar-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .bar-track { height: 14px; border-radius: 4px; background: var(--mat-sys-surface-container-high); }
-    .bar { height: 100%; border-radius: 4px; background: var(--mat-sys-primary); min-width: 2px; }
-    .bar-value { text-align: right; font: var(--mat-sys-label-medium); }
+    .bar-track { height: 10px; border-radius: 999px; background: #f2f2f7; }
+    .bar { height: 100%; border-radius: 999px; min-width: 4px; transition: width .4s ease; }
+    .bar-value { text-align: right; font-size: 12px; color: var(--app-text-2); }
   `,
 })
 export class DashboardPage implements OnInit {
@@ -102,13 +102,18 @@ export class DashboardPage implements OnInit {
     const s = this.data()?.sesiones;
     if (!s) return [];
     return [
-      { label: 'Realizadas', valor: s.realizadas },
-      { label: 'No asistió', valor: s.noAsistio },
-      { label: 'Pendientes', valor: s.pendientes },
-      { label: 'Canceladas', valor: s.canceladas },
-      { label: 'Cancel. tardías', valor: s.canceladasTardias },
+      { label: 'Realizadas', valor: s.realizadas, color: 'var(--g-green)' },
+      { label: 'No asistió', valor: s.noAsistio, color: 'var(--g-red)' },
+      { label: 'Pendientes', valor: s.pendientes, color: 'var(--g-blue)' },
+      { label: 'Canceladas', valor: s.canceladas, color: '#c7c7cc' },
+      { label: 'Cancel. tardías', valor: s.canceladasTardias, color: 'var(--g-yellow)' },
     ];
   });
+
+  private readonly colores = ['var(--g-blue)', 'var(--g-red)', 'var(--g-yellow)', 'var(--g-green)'];
+  protected colorTutor(i: number): string {
+    return this.colores[i % this.colores.length];
+  }
 
   ngOnInit(): void {
     this.cargar();

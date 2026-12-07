@@ -86,7 +86,7 @@ export function siguientesEstados(estado: EstadoAlerta): EstadoAlerta[] {
 
       <mat-tab label="Todas las alertas">
         <form class="filters" [formGroup]="filtros" style="margin-top: 16px">
-          <mat-form-field>
+          <mat-form-field appearance="outline">
             <mat-label>Estado</mat-label>
             <mat-select formControlName="estado">
               <mat-option [value]="null">Todos</mat-option>
@@ -95,7 +95,7 @@ export function siguientesEstados(estado: EstadoAlerta): EstadoAlerta[] {
               <mat-option value="CERRADA">Cerrada</mat-option>
             </mat-select>
           </mat-form-field>
-          <mat-form-field>
+          <mat-form-field appearance="outline">
             <mat-label>Motivo</mat-label>
             <mat-select formControlName="motivo">
               <mat-option [value]="null">Todos</mat-option>

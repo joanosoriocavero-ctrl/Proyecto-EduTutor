@@ -52,7 +52,7 @@ export function agruparPorTutor(bloques: DisponibilidadLibre[]): GrupoTutor[] {
     <div class="page-header"><h1>Buscar tutor</h1></div>
 
     <form class="filters" [formGroup]="form" (ngSubmit)="buscar()">
-      <mat-form-field style="width: 280px">
+      <mat-form-field appearance="outline" style="width: 280px">
         <mat-label>Curso</mat-label>
         <mat-select formControlName="cursoId">
           @for (c of cursos(); track c.id) {
@@ -61,11 +61,11 @@ export function agruparPorTutor(bloques: DisponibilidadLibre[]): GrupoTutor[] {
         </mat-select>
         <mat-error>Seleccione un curso</mat-error>
       </mat-form-field>
-      <mat-form-field>
+      <mat-form-field appearance="outline">
         <mat-label>Fecha (opcional)</mat-label>
         <input matInput type="date" formControlName="fecha" [min]="hoy" />
       </mat-form-field>
-      <mat-form-field>
+      <mat-form-field appearance="outline">
         <mat-label>Modalidad</mat-label>
         <mat-select formControlName="modalidad">
           <mat-option [value]="null">Todas</mat-option>

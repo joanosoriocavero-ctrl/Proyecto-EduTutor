@@ -24,11 +24,11 @@ import { EvaluacionesService } from '../services/evaluaciones.service';
         @for (n of [1, 2, 3, 4, 5]; track n) {
           <button mat-icon-button type="button" role="radio" [attr.aria-checked]="puntuacion() === n"
                   [attr.aria-label]="n + ' estrellas'" (click)="puntuacion.set(n)">
-            <mat-icon>{{ n <= puntuacion() ? 'star' : 'star_border' }}</mat-icon>
+            <mat-icon [class.filled]="n <= puntuacion()">star</mat-icon>
           </button>
         }
       </div>
-      <mat-form-field>
+      <mat-form-field appearance="outline">
         <mat-label>Comentario (opcional)</mat-label>
         <textarea matInput rows="3" [formControl]="comentario" maxlength="500"></textarea>
       </mat-form-field>
@@ -38,7 +38,7 @@ import { EvaluacionesService } from '../services/evaluaciones.service';
       <button mat-flat-button (click)="enviar()" [disabled]="puntuacion() === 0 || saving()">Enviar</button>
     </mat-dialog-actions>
   `,
-  styles: `.stars { display: flex; color: #f5a623; margin-bottom: 12px; }`,
+  styles: `.stars { display: flex; color: var(--g-yellow); margin-bottom: 12px; justify-content: center; }`,
 })
 export class EvaluarDialog {
   private readonly service = inject(EvaluacionesService);

@@ -1,10 +1,7 @@
 <mat-sidenav-container class="layout">
   <mat-sidenav #drawer mode="side" opened class="sidenav">
-    <div class="brand">
-      <mat-icon>school</mat-icon>
-      <span>EduTutor</span>
-    </div>
-    <mat-nav-list>
+    <div class="brand"><app-logo /></div>
+    <mat-nav-list class="nav">
       @for (item of navItems(); track item.route) {
         <a mat-list-item [routerLink]="item.route" routerLinkActive #rla="routerLinkActive" [activated]="rla.isActive">
           <mat-icon matListItemIcon>{{ item.icon }}</mat-icon>
@@ -15,18 +12,24 @@
   </mat-sidenav>
 
   <mat-sidenav-content>
-    <mat-toolbar class="toolbar">
+    <header class="toolbar">
       <button mat-icon-button (click)="drawer.toggle()" aria-label="Mostrar u ocultar menú">
         <mat-icon>menu</mat-icon>
       </button>
       <span class="spacer"></span>
       @if (auth.user(); as user) {
-        <span class="user">{{ user.nombreCompleto }} · {{ user.rol }}</span>
+        <div class="user">
+          <span class="avatar" aria-hidden="true">{{ iniciales() }}</span>
+          <div class="user-text">
+            <span class="user-name">{{ user.nombreCompleto }}</span>
+            <span class="user-rol">{{ rol() }}</span>
+          </div>
+        </div>
       }
       <button mat-icon-button (click)="auth.signOut()" aria-label="Cerrar sesión">
         <mat-icon>logout</mat-icon>
       </button>
-    </mat-toolbar>
+    </header>
 
     <main class="content">
       <router-outlet />

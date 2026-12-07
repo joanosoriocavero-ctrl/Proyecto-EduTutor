@@ -20,31 +20,31 @@ export const PASSWORD_PATTERN = /^(?=.*[A-Za-z])(?=.*\d).+$/;
     <form [formGroup]="form" (ngSubmit)="guardar()">
       <mat-dialog-content class="dialog-form">
         <div class="form-grid">
-          <mat-form-field>
+          <mat-form-field appearance="outline">
             <mat-label>Nombres</mat-label>
             <input matInput formControlName="nombres" />
             <mat-error>Obligatorio</mat-error>
           </mat-form-field>
-          <mat-form-field>
+          <mat-form-field appearance="outline">
             <mat-label>Apellidos</mat-label>
             <input matInput formControlName="apellidos" />
             <mat-error>Obligatorio</mat-error>
           </mat-form-field>
         </div>
-        <mat-form-field>
+        <mat-form-field appearance="outline">
           <mat-label>Correo institucional</mat-label>
           <input matInput type="email" formControlName="email" />
           <mat-error>Ingrese un correo válido</mat-error>
         </mat-form-field>
         @if (!usuario) {
-          <mat-form-field>
+          <mat-form-field appearance="outline">
             <mat-label>Contraseña inicial</mat-label>
             <input matInput type="password" formControlName="password" autocomplete="new-password" />
-            <mat-hint>Mínimo 8 caracteres, con letras y números</mat-hint>
+            <mat-hint>Mín. 8, con letras y números</mat-hint>
             <mat-error>Mínimo 8 caracteres, con letras y números</mat-error>
           </mat-form-field>
         }
-        <mat-form-field>
+        <mat-form-field appearance="outline">
           <mat-label>Rol</mat-label>
           <mat-select formControlName="rol">
             <mat-option value="ALUMNO">Alumno</mat-option>
@@ -55,17 +55,17 @@ export const PASSWORD_PATTERN = /^(?=.*[A-Za-z])(?=.*\d).+$/;
 
         @if (form.controls.rol.value === 'ALUMNO') {
           <div class="form-grid" formGroupName="alumno">
-            <mat-form-field>
+            <mat-form-field appearance="outline">
               <mat-label>Código</mat-label>
               <input matInput formControlName="codigo" />
               <mat-error>Obligatorio</mat-error>
             </mat-form-field>
-            <mat-form-field>
+            <mat-form-field appearance="outline">
               <mat-label>Carrera</mat-label>
               <input matInput formControlName="carrera" />
               <mat-error>Obligatorio</mat-error>
             </mat-form-field>
-            <mat-form-field>
+            <mat-form-field appearance="outline">
               <mat-label>Ciclo</mat-label>
               <input matInput type="number" min="1" max="10" formControlName="ciclo" />
               <mat-error>Entre 1 y 10</mat-error>
@@ -74,12 +74,12 @@ export const PASSWORD_PATTERN = /^(?=.*[A-Za-z])(?=.*\d).+$/;
         }
         @if (form.controls.rol.value === 'TUTOR') {
           <div class="form-grid" formGroupName="tutor">
-            <mat-form-field>
+            <mat-form-field appearance="outline">
               <mat-label>Especialidad</mat-label>
               <input matInput formControlName="especialidad" />
               <mat-error>Obligatorio</mat-error>
             </mat-form-field>
-            <mat-form-field>
+            <mat-form-field appearance="outline">
               <mat-label>Horas máximas por semana</mat-label>
               <input matInput type="number" min="1" max="40" formControlName="maxHorasSemana" />
               <mat-error>Entre 1 y 40</mat-error>

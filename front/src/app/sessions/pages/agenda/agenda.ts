@@ -126,8 +126,10 @@ export function resumenAgenda(sesiones: SesionAgenda[]): { sesiones: number; hor
     }
   `,
   styles: `
-    .sesion { display: flex; gap: 16px; align-items: center; padding: 12px 16px; margin-bottom: 8px; flex-wrap: wrap; }
-    .hora { display: flex; flex-direction: column; align-items: center; min-width: 80px; }
+    .sesion { display: flex; flex-direction: row; gap: 20px; align-items: center; padding: 16px 20px; margin-bottom: 10px; flex-wrap: wrap; }
+    .hora { display: flex; flex-direction: column; min-width: 96px; padding-right: 20px; border-right: 1px solid var(--app-hairline); }
+    .hora strong { font-size: 20px; font-weight: 600; color: var(--g-blue); letter-spacing: -0.01em; }
+    .hora small { font-size: 12px; color: var(--app-text-2); text-transform: capitalize; }
     .detalle { flex: 1; display: flex; flex-direction: column; gap: 4px; min-width: 220px; }
     .estado { display: flex; gap: 6px; }
     .acciones { display: flex; gap: 8px; align-items: center; }

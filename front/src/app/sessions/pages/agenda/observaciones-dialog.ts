@@ -34,12 +34,12 @@ import { SesionesService } from '../../services/sesiones.service';
 
       @if (sesion.estado === 'REALIZADA') {
         <form [formGroup]="form" (ngSubmit)="guardar()" class="dialog-form">
-          <mat-form-field>
+          <mat-form-field appearance="outline">
             <mat-label>Descripción</mat-label>
             <textarea matInput rows="3" formControlName="contenido" maxlength="1000"></textarea>
             <mat-error>La descripción es obligatoria</mat-error>
           </mat-form-field>
-          <mat-form-field>
+          <mat-form-field appearance="outline">
             <mat-label>Recomendación (opcional)</mat-label>
             <textarea matInput rows="2" formControlName="recomendacion" maxlength="1000"></textarea>
           </mat-form-field>

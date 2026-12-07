@@ -16,7 +16,7 @@ import { PASSWORD_PATTERN } from './usuario-dialog';
     <h2 mat-dialog-title>Restablecer contraseña</h2>
     <mat-dialog-content class="dialog-form">
       <p class="muted">{{ usuario.nombreCompleto }} · {{ usuario.email }}</p>
-      <mat-form-field>
+      <mat-form-field appearance="outline">
         <mat-label>Nueva contraseña</mat-label>
         <input matInput type="password" [formControl]="password" autocomplete="new-password" />
         <mat-error>Mínimo 8 caracteres, con letras y números</mat-error>

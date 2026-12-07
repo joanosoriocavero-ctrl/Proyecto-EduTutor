@@ -43,12 +43,12 @@ import { TutoresCursos } from './tutores-cursos';
     <mat-tab-group animationDuration="0ms" (selectedIndexChange)="$event === 1 && tutoresCursos()?.cargar()">
       <mat-tab label="Catálogo">
         <form class="filters" [formGroup]="filtros" style="margin-top: 16px">
-          <mat-form-field>
+          <mat-form-field appearance="outline">
             <mat-label>Buscar</mat-label>
             <input matInput formControlName="q" placeholder="Código o nombre" />
             <mat-icon matSuffix>search</mat-icon>
           </mat-form-field>
-          <mat-form-field>
+          <mat-form-field appearance="outline">
             <mat-label>Estado</mat-label>
             <mat-select formControlName="activo">
               <mat-option [value]="null">Todos</mat-option>

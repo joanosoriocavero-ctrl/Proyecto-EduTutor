@@ -15,17 +15,17 @@ import { CursosService } from '../../services/cursos.service';
     <h2 mat-dialog-title>{{ curso ? 'Editar curso' : 'Registrar curso' }}</h2>
     <form [formGroup]="form" (ngSubmit)="guardar()">
       <mat-dialog-content class="dialog-form">
-        <mat-form-field>
+        <mat-form-field appearance="outline">
           <mat-label>Código</mat-label>
           <input matInput formControlName="codigo" placeholder="MAT-101" />
           <mat-error>Solo letras, números y guiones (máx. 20)</mat-error>
         </mat-form-field>
-        <mat-form-field>
+        <mat-form-field appearance="outline">
           <mat-label>Nombre</mat-label>
           <input matInput formControlName="nombre" />
           <mat-error>Obligatorio (máx. 120)</mat-error>
         </mat-form-field>
-        <mat-form-field>
+        <mat-form-field appearance="outline">
           <mat-label>Descripción</mat-label>
           <textarea matInput rows="3" formControlName="descripcion"></textarea>
           <mat-error>Máximo 500 caracteres</mat-error>

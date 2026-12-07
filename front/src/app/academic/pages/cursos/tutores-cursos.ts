@@ -17,7 +17,7 @@ import { TutoresService } from '../../services/tutores.service';
   imports: [FormsModule, MatCardModule, MatChipsModule, MatIconModule, MatButtonModule, MatFormFieldModule, MatInputModule, MatSelectModule],
   template: `
     <div class="filters">
-      <mat-form-field>
+      <mat-form-field appearance="outline">
         <mat-label>Buscar tutor</mat-label>
         <input matInput [ngModel]="filtro()" (ngModelChange)="filtro.set($event)" />
         <mat-icon matSuffix>search</mat-icon>
@@ -41,7 +41,7 @@ import { TutoresService } from '../../services/tutores.service';
                 <span class="muted">Sin cursos asignados</span>
               }
             </mat-chip-set>
-            <mat-form-field class="full-width" subscriptSizing="dynamic" style="margin-top: 12px">
+            <mat-form-field appearance="outline" class="full-width" subscriptSizing="dynamic" style="margin-top: 12px">
               <mat-label>Asignar curso</mat-label>
               <mat-select (selectionChange)="asignar(t, $event.value); $event.source.value = null" [disabled]="!t.activo">
                 @for (c of disponiblesPara(t); track c.id) {

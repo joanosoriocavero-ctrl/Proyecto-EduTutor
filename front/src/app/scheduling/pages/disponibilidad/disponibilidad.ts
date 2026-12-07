@@ -51,15 +51,15 @@ export function bloqueValidator(group: AbstractControl): ValidationErrors | null
       <mat-card-header><mat-card-title>Publicar bloque</mat-card-title></mat-card-header>
       <mat-card-content>
         <form [formGroup]="form" (ngSubmit)="registrar()" class="filters" style="margin-top: 12px">
-          <mat-form-field>
+          <mat-form-field appearance="outline">
             <mat-label>Fecha</mat-label>
             <input matInput type="date" formControlName="fecha" [min]="hoy" />
           </mat-form-field>
-          <mat-form-field>
+          <mat-form-field appearance="outline">
             <mat-label>Inicio</mat-label>
             <input matInput type="time" formControlName="horaInicio" min="07:00" max="22:00" step="900" />
           </mat-form-field>
-          <mat-form-field>
+          <mat-form-field appearance="outline">
             <mat-label>Fin</mat-label>
             <input matInput type="time" formControlName="horaFin" min="07:00" max="22:00" step="900" />
           </mat-form-field>
@@ -90,17 +90,17 @@ export function bloqueValidator(group: AbstractControl): ValidationErrors | null
         <div class="day">
           <div class="day-title">{{ dia.fecha | fecha }}</div>
           @for (b of dia.bloques; track b.id) {
-            <div class="slot">
-              <div>
-                <strong>{{ b.horaInicio }} – {{ b.horaFin }}</strong><br />
-                <span class="muted">{{ b.modalidad | etiqueta }}</span>
-              </div>
-              <div class="slot-actions">
-                <app-estado [valor]="b.estado" />
+            <div class="slot" [class.libre]="b.estado === 'LIBRE'">
+              <div class="slot-top">
+                <strong>{{ b.horaInicio }} – {{ b.horaFin }}</strong>
                 @if (b.estado === 'LIBRE') {
-                  <button mat-icon-button (click)="eliminar(b)" matTooltip="Eliminar bloque"><mat-icon>delete</mat-icon></button>
+                  <button mat-icon-button class="del" (click)="eliminar(b)" matTooltip="Eliminar bloque" aria-label="Eliminar bloque">
+                    <mat-icon>close</mat-icon>
+                  </button>
                 }
               </div>
+              <span class="muted">{{ b.modalidad | etiqueta }}</span>
+              <app-estado [valor]="b.estado" />
             </div>
           } @empty {
             <span class="muted">—</span>
@@ -111,12 +111,15 @@ export function bloqueValidator(group: AbstractControl): ValidationErrors | null
   `,
   styles: `
     .error { color: var(--mat-sys-error); margin: 0; }
-    .week { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 8px; }
-    .day { border: 1px solid var(--mat-sys-outline-variant); border-radius: 8px; padding: 8px; min-height: 80px; }
-    .day-title { font: var(--mat-sys-title-small); margin-bottom: 8px; text-transform: capitalize; }
-    .slot { display: flex; justify-content: space-between; align-items: center; gap: 4px; padding: 6px; margin-bottom: 6px;
-      border-radius: 6px; background: var(--mat-sys-surface-container); }
-    .slot-actions { display: flex; flex-direction: column; align-items: flex-end; }
+    .week { display: grid; grid-template-columns: repeat(7, minmax(130px, 1fr)); gap: 10px; overflow-x: auto; }
+    .day { background: #fff; border-radius: 16px; padding: 12px; min-height: 120px; box-shadow: var(--app-shadow); }
+    .day-title { font-size: 13px; font-weight: 600; margin-bottom: 10px; text-transform: capitalize; }
+    .slot { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 10px; margin-bottom: 8px;
+      border-radius: 12px; background: var(--app-bg); border-left: 3px solid var(--g-blue); }
+    .slot.libre { border-left-color: var(--g-green); }
+    .slot-top { display: flex; width: 100%; align-items: center; justify-content: space-between; }
+    .del { --mat-icon-button-state-layer-size: 28px; width: 28px; height: 28px; padding: 2px; }
+    .del mat-icon { font-size: 18px; width: 18px; height: 18px; }
   `,
 })
 export class DisponibilidadPage implements OnInit {

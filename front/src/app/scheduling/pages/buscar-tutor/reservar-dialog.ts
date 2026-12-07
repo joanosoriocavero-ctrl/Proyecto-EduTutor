@@ -25,7 +25,7 @@ export interface ReservarData {
         {{ data.bloque.fecha | fecha }}, {{ data.bloque.horaInicio }} – {{ data.bloque.horaFin }} ·
         {{ data.bloque.modalidad | etiqueta }}
       </p>
-      <mat-form-field>
+      <mat-form-field appearance="outline">
         <mat-label>Tema a reforzar</mat-label>
         <textarea matInput rows="3" [formControl]="tema" maxlength="200"></textarea>
         <mat-hint align="end">{{ tema.value.length }}/200</mat-hint>

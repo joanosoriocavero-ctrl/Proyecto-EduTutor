@@ -30,7 +30,7 @@ export function alumnosUnicos(alumnos: AlumnoResumen[]): AlumnoResumen[] {
     <h2 mat-dialog-title>Registrar alerta de riesgo</h2>
     <form [formGroup]="form" (ngSubmit)="guardar()">
       <mat-dialog-content class="dialog-form">
-        <mat-form-field>
+        <mat-form-field appearance="outline">
           <mat-label>Alumno</mat-label>
           <mat-select formControlName="alumnoId">
             @for (a of alumnos(); track a.id) {
@@ -41,7 +41,7 @@ export function alumnosUnicos(alumnos: AlumnoResumen[]): AlumnoResumen[] {
           </mat-select>
           <mat-error>Seleccione un alumno</mat-error>
         </mat-form-field>
-        <mat-form-field>
+        <mat-form-field appearance="outline">
           <mat-label>Motivo</mat-label>
           <mat-select formControlName="motivo">
             @for (m of motivos; track m) {
@@ -50,7 +50,7 @@ export function alumnosUnicos(alumnos: AlumnoResumen[]): AlumnoResumen[] {
           </mat-select>
           <mat-error>Seleccione un motivo</mat-error>
         </mat-form-field>
-        <mat-form-field>
+        <mat-form-field appearance="outline">
           <mat-label>Descripción</mat-label>
           <textarea matInput rows="4" formControlName="descripcion" maxlength="1000"></textarea>
         </mat-form-field>

@@ -61,7 +61,7 @@ export function puedeEvaluar(r: Reserva, ahora = new Date()): boolean {
       <a mat-flat-button routerLink="/tutores"><mat-icon>add</mat-icon> Nueva reserva</a>
     </div>
     <div class="filters">
-      <mat-form-field>
+      <mat-form-field appearance="outline">
         <mat-label>Estado</mat-label>
         <mat-select [formControl]="estado">
           <mat-option [value]="null">Todas</mat-option>
