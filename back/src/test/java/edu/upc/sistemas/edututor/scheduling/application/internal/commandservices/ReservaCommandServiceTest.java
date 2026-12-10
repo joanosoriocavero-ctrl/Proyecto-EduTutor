@@ -51,7 +51,7 @@ class ReservaCommandServiceTest {
         bloque = new Disponibilidad(1L, LocalDate.of(2026, 12, 9), LocalTime.of(10, 0), LocalTime.of(11, 0),
                 Modalidad.VIRTUAL);
         ReflectionTestUtils.setField(bloque, "id", 20L);
-        when(disponibilidadRepository.findById(20L)).thenReturn(Optional.of(bloque));
+        lenient().when(disponibilidadRepository.findById(20L)).thenReturn(Optional.of(bloque));
     }
 
     private void cursoYTutor(Set<Long> cursosDelTutor) {
@@ -122,5 +122,37 @@ class ReservaCommandServiceTest {
                 .isInstanceOf(BusinessRuleException.class)
                 .hasMessageContaining("Límite de 3 reservas semanales");
         verify(sesionRepository, never()).save(any());
+    }
+
+    @Test
+    void reservar_cursoInactivo_lanzaBusinessRule() {
+        when(externalAcademicService.fetchCurso(3L)).thenReturn(Optional.of(new CursoInfo(3L, "MAT1", "Matemática", false)));
+
+        assertThatThrownBy(() -> service.handle(new ReservarSesionCommand(5L, 20L, 3L, "Derivadas")))
+                .isInstanceOf(BusinessRuleException.class)
+                .hasMessage("El curso no está activo");
+    }
+
+    @Test
+    void reservar_tutorInactivo_lanzaBusinessRule() {
+        when(externalAcademicService.fetchCurso(3L)).thenReturn(Optional.of(new CursoInfo(3L, "MAT1", "Matemática", true)));
+        when(externalAcademicService.fetchTutor(1L)).thenReturn(Optional.of(
+                new TutorInfo(1L, 10L, "Luis Ramos", "l@x.pe", "Matemática", 10, false, Set.of(3L))));
+
+        assertThatThrownBy(() -> service.handle(new ReservarSesionCommand(5L, 20L, 3L, "Derivadas")))
+                .isInstanceOf(BusinessRuleException.class)
+                .hasMessage("El tutor no está activo");
+    }
+
+    @Test
+    void reservar_horarioQueYaPaso_lanzaBusinessRule() {
+        Disponibilidad pasado = new Disponibilidad(1L, LocalDate.of(2026, 12, 6), LocalTime.of(10, 0),
+                LocalTime.of(11, 0), Modalidad.VIRTUAL);
+        when(disponibilidadRepository.findById(21L)).thenReturn(Optional.of(pasado));
+
+        assertThatThrownBy(() -> service.handle(new ReservarSesionCommand(5L, 21L, 3L, "Derivadas")))
+                .isInstanceOf(BusinessRuleException.class)
+                .hasMessage("No se puede reservar un horario que ya pasó");
+        verifyNoInteractions(externalAcademicService);
     }
 }

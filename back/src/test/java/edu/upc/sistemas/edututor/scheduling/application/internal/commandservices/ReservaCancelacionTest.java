@@ -189,4 +189,25 @@ class ReservaCancelacionTest {
     void desactivarTutorSinBloquesFuturos_noHaceNada() {
         assertThat(service.cancelarAgendaFuturaDelTutor(1L)).isZero();
     }
+
+    @Test
+    void reprogramar_sesionCancelada_lanzaBusinessRule() {
+        sesion.cancelar(false);
+        bloque(21L, 1L, "15:00", "16:00");
+
+        assertThatThrownBy(() -> service.handle(new ReprogramarReservaCommand(5L, 30L, 21L)))
+                .isInstanceOf(BusinessRuleException.class)
+                .hasMessageContaining("Solo se reprograman sesiones reservadas");
+    }
+
+    @Test
+    void reprogramar_sesionQueYaEmpezo_lanzaBusinessRule() {
+        clock.set(LocalDateTime.of(2026, 12, 10, 10, 15));
+        Disponibilidad nuevo = bloque(21L, 1L, "15:00", "16:00");
+
+        assertThatThrownBy(() -> service.handle(new ReprogramarReservaCommand(5L, 30L, 21L)))
+                .isInstanceOf(BusinessRuleException.class)
+                .hasMessage("No se puede reprogramar una sesión que ya empezó");
+        assertThat(nuevo.getEstado()).isEqualTo(EstadoDisponibilidad.LIBRE);
+    }
 }

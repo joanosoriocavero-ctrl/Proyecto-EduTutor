@@ -11,6 +11,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.test.util.ReflectionTestUtils;
 
 import java.util.Optional;
 
@@ -62,5 +63,43 @@ class CursoCommandServiceTest {
         service.cambiarEstado(1L, false);
 
         assertThat(c.isActivo()).isFalse();
+    }
+
+    @Test
+    void reactivar_cambiaEstado() {
+        Curso c = new Curso("FIS1", "Física", null);
+        c.desactivar();
+        when(cursoRepository.findById(1L)).thenReturn(Optional.of(c));
+
+        service.cambiarEstado(1L, true);
+
+        assertThat(c.isActivo()).isTrue();
+    }
+
+    @Test
+    void editar_actualizaDatosYDescripcionVaciaQuedaNula() {
+        Curso c = new Curso("FIS1", "Física", "Mecánica");
+        ReflectionTestUtils.setField(c, "id", 1L);
+        when(cursoRepository.findById(1L)).thenReturn(Optional.of(c));
+        when(cursoRepository.existsByCodigoIgnoreCaseAndIdNot("fis2", 1L)).thenReturn(false);
+
+        service.handle(new UpdateCursoCommand(1L, "fis2", " Física II ", "  "));
+
+        assertThat(c.getCodigo()).isEqualTo("FIS2");
+        assertThat(c.getNombre()).isEqualTo("Física II");
+        assertThat(c.getDescripcion()).isNull();
+    }
+
+    @Test
+    void editar_codigoDeOtroCurso_lanzaConflict() {
+        Curso c = new Curso("FIS1", "Física", null);
+        ReflectionTestUtils.setField(c, "id", 1L);
+        when(cursoRepository.findById(1L)).thenReturn(Optional.of(c));
+        when(cursoRepository.existsByCodigoIgnoreCaseAndIdNot("MAT1", 1L)).thenReturn(true);
+
+        assertThatThrownBy(() -> service.handle(new UpdateCursoCommand(1L, "MAT1", "Física", null)))
+                .isInstanceOf(ConflictException.class)
+                .hasMessage("Ya existe un curso con el código MAT1");
+        assertThat(c.getCodigo()).isEqualTo("FIS1");
     }
 }
