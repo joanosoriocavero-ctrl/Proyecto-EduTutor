@@ -12,3 +12,7 @@ Thumbs.db
 # Variables de entorno locales
 .env
 *.local
+
+# Documentos del informe (locales). La colección de Postman sí se versiona: la usan npm run test:api y el README
+docs/*
+!docs/postman/

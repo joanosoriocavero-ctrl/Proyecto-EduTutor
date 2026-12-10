@@ -27,17 +27,69 @@ npm start
 ```
 
 La base de datos es **H2 en archivo** (`back/data/`), no requiere instalar nada. Las tablas las crea Flyway al arrancar.
-Para usar PostgreSQL local (base `edututor`, usuario/clave `postgres`): `./mvnw spring-boot:run -Dspring-boot.run.profiles=postgres`.
+Para usar PostgreSQL local (base `edututor`, usuario/clave `postgres` por defecto): `./mvnw spring-boot:run -Dspring-boot.run.profiles=postgres`.
+
+### Variables de entorno
+
+El secreto JWT y las credenciales se leen de variables de entorno. Los valores por defecto sirven **solo para desarrollo local**; en cualquier otro entorno defínalos siempre.
+
+| Variable | Uso | Por defecto (solo desarrollo) |
+|----------|-----|-------------------------------|
+| `JWT_SECRET` | Clave HMAC de los tokens (32+ caracteres) | clave de desarrollo |
+| `JWT_EXPIRATION_MINUTES` | Vigencia del token | `480` |
+| `SEED_COORDINADOR_EMAIL` / `SEED_COORDINADOR_PASSWORD` | Coordinador inicial | `coordinador@horizonte.edu.pe` / `Coordinador2026*` |
+| `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` | Conexión del perfil `postgres` | `jdbc:postgresql://localhost:5432/edututor`, `postgres`, `postgres` |
+| `CORS_ALLOWED_ORIGINS` | Orígenes permitidos (separados por coma) | `http://localhost:4200` |
+
+### Con Docker
+
+```bash
+cp .env.example .env        # cambie JWT_SECRET, DB_PASSWORD y SEED_COORDINADOR_PASSWORD
+docker compose up --build   # PostgreSQL + API (perfil postgres) + front
+```
+
+Front en http://localhost:4200, API en http://localhost:8080. `.env` está en `.gitignore`: no lo suba.
 
 Usuario inicial (se crea si la BD está vacía): `coordinador@horizonte.edu.pe` / `Coordinador2026*`.
 
 ## Pruebas
 
 ```bash
-cd back && ./mvnw test          # JUnit 5 + Mockito
-cd back && ./mvnw verify        # + reporte de cobertura JaCoCo en back/target/site/jacoco/index.html
-cd front && npm test            # Vitest
+cd back && ./mvnw test               # JUnit 5 + Mockito + MockMvc (@WebMvcTest)
+cd back && ./mvnw verify             # + JaCoCo en back/target/site/jacoco/index.html; falla si líneas < 95 %
+cd front && npm test                 # Vitest
+cd front && npm run test:coverage    # + cobertura en front/coverage/edututor (html y lcov); falla si líneas < 95 %
 ```
+
+El umbral del back está en `back/pom.xml` (`jacoco.line.minimum`) y el del front en `front/angular.json` (`test.options.coverageThresholds`).
+
+### Pruebas de API (Postman + Newman)
+
+`docs/postman/EduTutor.postman_collection.json` recorre el flujo completo: sign-in de cada rol, usuarios, cursos y asignación, disponibilidad, búsqueda y reserva, agenda, asistencia, observación, historial, alertas, dashboard, evaluación y cancelación, con asserts del código HTTP y del formato de error. Cada corrida crea datos nuevos, así que se puede repetir.
+
+```bash
+cd back && ./mvnw spring-boot:run   # en otra terminal
+cd front && npm run test:api        # Newman con docs/postman/EduTutor.local.postman_environment.json
+```
+
+Como una reserva exige 2 h de anticipación, contra un servidor real la sesión aún no empieza: para asistencia, observación y evaluación la colección comprueba que la API aplique esas reglas (422). El camino feliz completo lo cubren `TutoriaFlowIntegrationTest` y `SeguimientoFlowIntegrationTest`, que usan un reloj controlado.
+
+### SonarQube
+
+```bash
+docker compose -f docker-compose.sonarqube.yml up -d   # http://localhost:9000 (admin/admin la primera vez)
+# Cree un token en My Account > Security y expórtelo; no lo guarde en el repositorio
+export SONAR_TOKEN=...
+
+cd back && ./mvnw verify sonar:sonar -Dsonar.token=$SONAR_TOKEN             # usa el reporte de JaCoCo
+cd front && npm run test:coverage && npx @sonar/scan -Dsonar.token=$SONAR_TOKEN   # usa coverage/edututor/lcov.info
+```
+
+La configuración está en `back/pom.xml` (propiedades `sonar.*`) y en `front/sonar-project.properties`.
+
+### Integración continua
+
+`.github/workflows/ci.yml` corre `./mvnw verify` y `ng test --coverage` en cada Pull Request a `develop` y publica los reportes de cobertura como artefactos.
 
 ## Estructura del backend (DDD)
 
