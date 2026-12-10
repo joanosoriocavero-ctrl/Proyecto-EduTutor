@@ -217,4 +217,25 @@ describe('Pantallas', () => {
     expect(text()).toContain('0%');
     expect(text()).toContain('Sin sesiones realizadas en el rango');
   });
+
+  it('Dashboard (HU15) dibuja la dona de sesiones y los medidores de calidad', () => {
+    const { fixture, http, text } = crear(DashboardPage);
+    expectUrl(http, 'GET', `${API}/reportes/dashboard`).flush({
+      desde: '2026-11-05', hasta: '2026-12-05',
+      sesiones: { programadas: 10, realizadas: 6, noAsistio: 2, pendientes: 2, canceladas: 0, canceladasTardias: 0 },
+      tasaAsistencia: 75, totalEvaluaciones: 4, satisfaccionPromedio: 2.5, alertasActivas: 1, alumnosEnRiesgo: 1, horasTotales: 6,
+      horasPorTutor: [{ tutorId: 4, nombreCompleto: 'Luis Tutor', sesionesRealizadas: 6, horas: 6 }],
+    });
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    const segmentos = el.querySelectorAll('circle.segmento');
+    expect(segmentos.length).toBe(3);
+    expect(segmentos[0].getAttribute('stroke-dasharray')).toBe('60 40');
+    expect(segmentos[1].getAttribute('stroke-dashoffset')).toBe('-35');
+    expect(text()).toContain('Realizadas 6 · 60%');
+    const fills = Array.from(el.querySelectorAll('path.gauge-fill')).map((p) => p.getAttribute('stroke'));
+    expect(fills).toEqual(['var(--g-yellow)', 'var(--g-red)', 'var(--g-yellow)']);
+    expect(text()).toContain('2.5 / 5');
+    expect(text()).toContain('Sesiones completadas');
+  });
 });
